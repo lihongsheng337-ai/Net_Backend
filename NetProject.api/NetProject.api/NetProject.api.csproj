@@ -161,14 +161,20 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\Entity\MenuEntity.cs" />
+    <Compile Include="Models\Entity\RoleEntity.cs" />
     <Compile Include="Models\Request\CreateMenuRequest.cs" />
+    <Compile Include="Models\Request\MenuBindRequest.cs" />
     <Compile Include="Models\Request\MenuListRequest.cs" />
+    <Compile Include="Models\Request\RolePageListRequest.cs" />
+    <Compile Include="Models\Request\SaveRoleRequest.cs" />
     <Compile Include="Models\Response\MenuDetailResponse.cs" />
     <Compile Include="Models\Response\MenuPageResponse.cs" />
     <Compile Include="Models\Response\MenuTreeResponse.cs" />
+    <Compile Include="Models\Response\RolePageListResponse.cs" />
     <Compile Include="Models\Response\SaveRoleResponse.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repository\MenuRepository.cs" />
+    <Compile Include="Repository\RoleRepository.cs" />
     <Compile Include="Service\MenuService.cs" />
     <Compile Include="Service\RoleService.cs" />
   </ItemGroup>

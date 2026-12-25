@@ -148,7 +148,7 @@ namespace NetProject.api.Repository
             int pageSize = request.PageSize;
             //1.sql查询,先查出所有的一级菜单
             string sql = @"Select COUNT(*) From dbo.Base_Menu;
-
+ 
                            Select menu_id,menu_title,menu_type,menu_url,menu_disabled,menu_describe,menu_father_id
                            From dbo.Base_Menu
                            Order By menu_add_time,menu_id

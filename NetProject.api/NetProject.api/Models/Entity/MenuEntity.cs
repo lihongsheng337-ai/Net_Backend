@@ -7,20 +7,20 @@ namespace NetProject.api.Models.Entity
 {
     public class MenuEntity
     {
-        public Guid menuId { get; set; }
-        public Guid menuFatherId { get; set; }
-        public string menuTitle { get; set; }
+        public Guid MenuId { get; set; }
+        public Guid MenuFatherId { get; set; }
+        public string MenuTitle { get; set; }
 
-        public string menuDescribe { get; set; }
+        public string MenuDescribe { get; set; }
 
-        public string menuType { get; set; }
+        public string MenuType { get; set; }
 
-        public string menuUrl { get; set; }
+        public string MenuUrl { get; set; }
 
-        public string menuDisabled { get; set; }
+        public string MenuDisabled { get; set; }
 
-        public DateTime menuAddTime { get; set; }
-        public DateTime menuModifyTime { get; set; }
+        public DateTime MenuAddTime { get; set; }
+        public DateTime MenuModifyTime { get; set; }
 
     }
 }
