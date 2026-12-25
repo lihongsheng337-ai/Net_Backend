@@ -2,6 +2,7 @@
 using NetProject.api.Service;
 using System.Web.Http;
 using System;
+using Microsoft.Ajax.Utilities;
 using NetProject.api.Models.Response;
 
 
@@ -20,7 +21,7 @@ namespace NetProject.api.Controllers
 
         //新增菜单节点
         [HttpPost]
-        [Route("add")]
+        [Route("save")]
         public IHttpActionResult SaveMenu([FromBody] CreateMenuRequest request)
         {
             
@@ -29,21 +30,16 @@ namespace NetProject.api.Controllers
                 return BadRequest("请求参数不能为空");
             }
 
-            if (request.Sign == 1)
+            switch (request.Sign)   
             {
-               bool flag =  _menuService.AddMenu(request);
-                if (flag)
-                {
-                    return Ok(new {message = "成功", menuTitle = request.MenuTitle });
-                }
-                
+                case 1:
+                    _menuService.AddMenu(request);
+                    break;
+                case 0:
+                    _menuService.Edit(request);
+                    break;
             }
-            else if (request.Sign == 0)
-            {
-                _menuService.Edit(request);
-                return Ok();
-            }
-            return Ok();
+            return Ok(new{message = "成功"});
         }
         
         //查看菜单详情

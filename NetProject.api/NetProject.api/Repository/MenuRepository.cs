@@ -44,15 +44,27 @@ namespace NetProject.api.Repository
 
         public bool Edit(CreateMenuRequest request)
         {
-            string sql = @"update dbo.Base_Menu Set menu_title = @MenuTitle,menu_url = @MenuUrl,menu_disabled = @MenuDisabled,menu_discribe = @MenuDiscribe
-                            where menu_id = @MenuId";
+            string sql = @"update dbo.Base_Menu 
+                           Set menu_title = coalesce(@MenuTitle,menu_title)
+                             ,menu_url = coalesce(@MenuUrl,menu_url)
+                             ,menu_disabled = coalesce(@MenuDisabled,menu_disabled)
+                             ,menu_describe = coalesce(@MenuDescribe,menu_describe)
+                             ,menu_modify_time = GETDATE()
+                           where menu_id = @MenuId";
             string connectionString = ConfigurationManager.ConnectionStrings["NetProjectDb"].ConnectionString;
             using(SqlConnection connection = new SqlConnection(connectionString))
             using (SqlCommand command = new SqlCommand(sql, connection))
             {
                 
+                command.Parameters.Add("@MenuTitle", SqlDbType.NVarChar).Value = (object)request.MenuTitle?? DBNull.Value;
+                command.Parameters.Add("@MenuUrl", SqlDbType.VarChar).Value = (object)request.MenuUrl?? DBNull.Value;
+                command.Parameters.Add("@MenuDisabled", SqlDbType.Char).Value = (object)request.MenuDisabled?? DBNull.Value ;
+                command.Parameters.Add("@MenuDescribe", SqlDbType.NVarChar).Value = (object)request.MenuDescribe?? DBNull.Value;
+                command.Parameters.Add("@MenuId", SqlDbType.UniqueIdentifier).Value =request.MenuId;
+                //打开连接
+                connection.Open();
+                return command.ExecuteNonQuery() == 1;
             }
-            return true;
         }
 
         //返回菜单详情
