@@ -5,6 +5,7 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using NetProject.api.Models.Response;
+using WebGrease;
 
 namespace NetProject.api.Repository
 {
@@ -139,6 +140,54 @@ namespace NetProject.api.Repository
                 }
             }
             
+        }
+
+        public MenuPageResponse PageList(MenuListRequest request)
+        {
+            int page = request.Page;
+            int pageSize = request.PageSize;
+            //1.sql查询,先查出所有的一级菜单
+            string sql = @"Select COUNT(*) From dbo.Base_Menu;
+
+                           Select menu_id,menu_title,menu_type,menu_url,menu_disabled,menu_describe,menu_father_id
+                           From dbo.Base_Menu
+                           Order By menu_add_time,menu_id
+                           OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY; ";
+            MenuPageResponse responses = new MenuPageResponse();
+            string connectionString = ConfigurationManager.ConnectionStrings["NetProjectDb"].ConnectionString;
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (SqlCommand command = new SqlCommand(sql,connection))
+            {
+                //赋值
+                command.Parameters.Add("@Offset", SqlDbType.BigInt).Value = (page -1L) * pageSize;
+                command.Parameters.Add("@PageSize", SqlDbType.Int).Value = pageSize;
+                connection.Open();
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    //读第一条sql
+                    reader.Read();
+                    responses.Total = reader.GetInt32(0);
+                    
+                    //读第二条sql
+                    reader.NextResult();
+                    
+                    while (reader.Read())
+                    {
+                        responses.Rows.Add(new MenuItemResponse
+                        {
+                            MenuId = reader.GetGuid(reader.GetOrdinal("menu_id")),
+                            MenuTitle = reader.GetString(reader.GetOrdinal("menu_title")),
+                            MenuType = reader.GetString(reader.GetOrdinal("menu_type")),
+                            MenuDisabled = reader.GetString(reader.GetOrdinal("menu_disabled")),
+                            MenuDescribe = reader.GetString(reader.GetOrdinal("menu_describe")),
+                            MenuUrl = reader.GetString(reader.GetOrdinal("menu_url")),
+                            MenuFatherId = reader.GetGuid(reader.GetOrdinal("menu_father_id"))
+                        });
+                        
+                    }
+                }
+            }
+            return responses;
         }
     }
 }

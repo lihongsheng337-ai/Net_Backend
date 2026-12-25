@@ -2,6 +2,7 @@
 using NetProject.api.Repository;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Web;
 using NetProject.api.Models.Response;
@@ -38,7 +39,38 @@ namespace NetProject.api.Service
         {
             return _menuRepository.MenuTree();
         }
-        
+
+        public MenuPageResponse List(MenuListRequest request)
+        {
+            MenuPageResponse rowList = _menuRepository.PageList(request);
+            int total = rowList.Total;
+            List<MenuItemResponse> rows = rowList.Rows;
+            //处理rows,把子节点挂在父节点上面
+            Dictionary<Guid, MenuItemResponse> dictionary = rows.ToDictionary(menu => menu.MenuId);
+            //新建一个空集合用来存放最终的数据
+            List<MenuItemResponse> list = new List<MenuItemResponse>();
+            
+            foreach (MenuItemResponse row in rows)
+            {
+                
+                //找出根节点
+                Guid? fatherId = row.MenuFatherId;
+                if (fatherId.Value == Guid.Empty)
+                {
+                    list.Add(row);
+                    continue;
+                }
+                MenuItemResponse parent = dictionary[row.MenuFatherId];
+                
+                //找出子节点
+                parent.Children.Add((row));
+            }
+
+            rowList.Rows = list;
+            rowList.Total = total;
+            
+            return rowList;
+        }
         
     }
     

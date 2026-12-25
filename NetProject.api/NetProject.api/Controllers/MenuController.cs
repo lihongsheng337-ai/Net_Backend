@@ -24,22 +24,30 @@ namespace NetProject.api.Controllers
         [Route("save")]
         public IHttpActionResult SaveMenu([FromBody] CreateMenuRequest request)
         {
-            
-            if (request == null)
+            try
             {
-                return BadRequest("请求参数不能为空");
-            }
+                if (request == null)
+                {
+                    return BadRequest("请求参数不能为空");
+                }
 
-            switch (request.Sign)   
-            {
-                case 1:
-                    _menuService.AddMenu(request);
-                    break;
-                case 0:
-                    _menuService.Edit(request);
-                    break;
+                switch (request.Sign)   
+                {
+                    case 1:
+                        _menuService.AddMenu(request);
+                        break;
+                    case 0:
+                        _menuService.Edit(request);
+                        break;
+                }
+                return Ok(new{message = "成功"});
             }
-            return Ok(new{message = "成功"});
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.TraceError(e.ToString());
+                return Content(System.Net.HttpStatusCode.InternalServerError,
+                    new { Message = "保存失败" });
+            }
         }
         
         //查看菜单详情
@@ -62,6 +70,15 @@ namespace NetProject.api.Controllers
         public IHttpActionResult MenuTree()
         {
             return Ok(_menuService.MenuTree());
+        }
+
+
+        [HttpPost]
+        [Route("pageList")]
+        public IHttpActionResult List([FromBody] MenuListRequest request)
+        {
+            MenuPageResponse menuPageResponse = _menuService.List(request);
+            return Ok(menuPageResponse);
         }
     }
 }
