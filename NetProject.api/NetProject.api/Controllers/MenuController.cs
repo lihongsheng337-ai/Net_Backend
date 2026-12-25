@@ -80,5 +80,13 @@ namespace NetProject.api.Controllers
             MenuPageResponse menuPageResponse = _menuService.List(request);
             return Ok(menuPageResponse);
         }
+
+        [HttpDelete]
+        [Route("delete")]
+        public IHttpActionResult Delete(Guid id)
+        {
+            
+            return Ok();
+        }
     }
 }
